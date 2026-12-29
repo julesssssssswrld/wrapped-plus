@@ -226,9 +226,10 @@ test('every ranked list starts at 10 and Show more adds 10 until nothing is left
   const keys = new Set();
   for (const [set, id, title, param = null] of lists) {
     const card = state => pages[id]
-      .render(context({ all: set.streams, streams: set.streams, skipSince: set.skipSince, param, state }))
+      .render(context({ all: set.streams, streams: set.streams, skipSince: set.skipSince, param, state: { ...picked, ...state } }))
       .split('<section').find(part => part.includes(`<h2>${title}`));
     const rows = html => (html.match(/<li>|<tr data-row>/g) || []).length;
+    const picked = title === 'Hour of day' ? { hour: '8' } : {};
     const label = `${id}: ${title}`;
 
     const start = card({});
@@ -293,17 +294,20 @@ test('habits shows the top tracks for a chosen hour', () => {
     .split('<section').find(part => part.includes('<h2>Hour of day</h2>'));
   const names = state => [...card(state).matchAll(/<a href="#\/track\/[^"]*">([^<]*)</g)].map(m => m[1]);
 
-  // It opens on the hour with the most listening.
-  assert.deepStrictEqual(names({}), ['Morning', 'Also morning']);
-  assert.match(card({}), /<option value="8" selected>8:00<\/option>/);
-  assert.strictEqual(card({}).match(/<option /g).length, 24);
+  // No songs are listed until a bar is clicked.
+  assert.deepStrictEqual(names({}), []);
+  assert.doesNotMatch(card({}), /<h3|No listening in this range/);
+  assert.deepStrictEqual(names({ hour: '8' }), ['Morning', 'Also morning']);
+  assert.match(card({ hour: '8' }), /<h3>Top tracks at 8:00<\/h3>/);
   assert.deepStrictEqual(names({ hour: '18' }), ['Evening']);
-  assert.match(card({ hour: '0' }), /<option value="0" selected>[\s\S]*No listening in this range\./);
+  assert.match(card({ hour: '0' }), /<h3>Top tracks at 0:00<\/h3>[\s\S]*No listening in this range\./);
+  // The bars are the only way to pick an hour.
+  assert.doesNotMatch(card({}), /<select|<option/);
 
   // The chart and the list share the card: each bar picks an hour, and the picked bar is marked.
   const bars = state => [...card(state).matchAll(/<button type="button" class="col" data-set="hour" data-value="(\d+)"[^>]*aria-pressed="(\w+)"/g)];
   assert.strictEqual(bars({}).length, 24);
-  assert.deepStrictEqual(bars({}).filter(b => b[2] === 'true').map(b => b[1]), ['8']);
+  assert.deepStrictEqual(bars({}).filter(b => b[2] === 'true'), []);
   assert.deepStrictEqual(bars({ hour: '18' }).filter(b => b[2] === 'true').map(b => b[1]), ['18']);
   assert.match(card({}), /aria-label="8:00: [^"]+"/);
   assert.doesNotMatch(pages.habits.render(context({ all: set.streams, streams: set.streams })), /Top tracks by hour/);

@@ -54,7 +54,7 @@
   // Resolves to {name, text} for each entry whose file name is wanted.
   async function read(blob, wanted) {
     if (typeof DecompressionStream === 'undefined') {
-      throw new Error('This browser cannot open ZIP files. Unzip the download and choose the folder.');
+      throw new Error('This browser cannot open ZIP files. Use an up-to-date browser.');
     }
     try {
       const files = [];

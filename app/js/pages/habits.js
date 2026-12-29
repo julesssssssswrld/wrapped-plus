@@ -24,9 +24,12 @@
       const year = years.includes(Number(state.year)) ? Number(state.year) : years[0];
 
       const hours = stats.byHour(streams);
-      const busiest = hours.reduce((best, h, i) => (h.ms > hours[best].ms ? i : best), 0);
-      const hour = state.hour === undefined ? busiest : Number(state.hour);
-      const atHour = stats.rank(streams.filter(s => s.hour === hour), 'track', skipSince).filter(r => r.plays);
+      // No hour is picked until a bar is clicked.
+      const hour = state.hour === undefined ? null : Number(state.hour);
+      const tracksAt = () => {
+        const found = stats.rank(streams.filter(s => s.hour === hour), 'track', skipSince).filter(r => r.plays);
+        return `<h3>Top tracks at ${hour}:00</h3>` + (found.length ? ui.ranking(found, 'track', state, 'hour') : ui.empty);
+      };
 
       const ranked = [...days].sort((a, b) => b[1].ms - a[1].ms).map(([day, value]) => ({ day, ...value }));
       const biggest = ui.limit(ranked, state, 'days');
@@ -45,9 +48,7 @@
         ])
         + ui.section('Hour of day',
           byTime(hours, i => `${i}:00`, i => (i % 3 ? null : String(i)), { key: 'hour', current: hour })
-          + '<h3>Top tracks</h3>'
-          + (atHour.length ? ui.ranking(atHour, 'track', state, 'hour') : ui.empty),
-          ui.choice('hour', hours.map((h, i) => [i, `${i}:00`]), hour))
+          + (hour === null ? '' : tracksAt()))
         + `<div class="grid2">
           ${ui.section('Day of week', byTime(stats.byWeekday(streams), i => WEEKDAYS[i], i => WEEKDAYS[i]))}
           ${ui.section('Month of year', byTime(stats.byCalendarMonth(streams), i => MONTHS[i], i => MONTHS[i]))}

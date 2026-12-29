@@ -22,7 +22,7 @@ test('the welcome screen explains how to get the data and load it', () => {
   assert.match(tag('help-open'), /button/);
   assert.match(html, /href="https:\/\/www\.spotify\.com\/account\/privacy\/"/);
   assert.match(html, /Extended streaming history/);
-  assert.match(html, /pick the ZIP file/i);
+  assert.match(html, /drag the ZIP file onto the box/i);
 });
 
 test('the welcome screen has a backdrop that screen readers skip', () => {
@@ -30,13 +30,16 @@ test('the welcome screen has a backdrop that screen readers skip', () => {
   assert.match(tag('backdrop'), /aria-hidden="true"/);
 });
 
-test('the ZIP file from Spotify can be chosen as it is', () => {
-  assert.match(tag('files'), /accept="\.zip,\.json"/);
-  assert.match(html, /<script src="js\/zip\.js"><\/script>[\s\S]*<script src="js\/app\.js">/);
+test('the welcome screen has one box to drag or click, for the ZIP only', () => {
+  assert.match(html, /<label class="dropzone">[\s\S]*Drag your Spotify ZIP here[\s\S]*or click to choose it[\s\S]*id="zip"[\s\S]*<\/label>/);
+  assert.match(tag('zip'), /type="file"/);
+  assert.match(tag('zip'), /accept="\.zip"/);
+  assert.strictEqual(html.match(/type="file"/g).length, 1);
+  assert.doesNotMatch(html, /webkitdirectory|Choose folder|Choose ZIP or files|data folder/);
 });
 
-test('the ZIP, folder or files can be dragged onto the welcome screen', () => {
-  assert.match(html, /Drop or pick your Spotify ZIP or data folder/);
-  assert.match(html, /or drag it onto the page/);
-  assert.match(html, /<script src="js\/drop\.js"><\/script>[\s\S]*<script src="js\/app\.js">/);
+test('every script on the page exists', () => {
+  const scripts = [...html.matchAll(/<script src="([^"]+)">/g)].map(m => m[1]);
+  assert.ok(scripts.indexOf('js/zip.js') < scripts.indexOf('js/app.js'));
+  for (const script of scripts) assert.ok(fs.existsSync(path.join(__dirname, '..', 'app', script)), script);
 });
