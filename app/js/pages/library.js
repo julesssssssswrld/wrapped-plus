@@ -65,14 +65,17 @@
           ]);
         }
 
-        const query = (state.q || '').trim().toLowerCase();
-        const found = query ? rows.filter(r => `${r.name}\n${r.sub}`.toLowerCase().includes(query)) : rows;
         const sort = state.sort || 'ms';
         const dir = state.dir || 'desc';
-        const page = ui.paginate(sortRows(found, sort, dir), state, 50);
+        const sorted = sortRows(rows, sort, dir);
+        // Ranks come from the whole list, so a search does not renumber them.
+        const ranks = new Map(sorted.map((r, i) => [r.key, i + 1]));
+        const query = (state.q || '').trim().toLowerCase();
+        const found = query ? sorted.filter(r => `${r.name}\n${r.sub}`.toLowerCase().includes(query)) : sorted;
+        const page = ui.paginate(found, state, 50);
 
         const columns = [
-          { label: '#', num: true, cell: (r, i) => number(i + 1) },
+          { label: '#', num: true, cell: r => number(ranks.get(r.key)) },
           { label: type === 'track' ? 'Title' : type === 'artist' ? 'Artist' : 'Album', sort: 'name', cell: r => ui.title(type, r) },
           { label: 'Listening time', num: true, sort: 'ms', cell: r => esc(duration(r.ms)) },
           { label: 'Plays', num: true, sort: 'plays', cell: r => number(r.plays) },
@@ -84,7 +87,7 @@
         ];
 
         const body = found.length
-          ? ui.table(columns, page.rows, { sort, dir, offset: page.start }) + page.pager
+          ? ui.table(columns, page.rows, { sort, dir }) + page.pager
           : '<p class="empty">No matches.</p>';
 
         return ui.header(label, ui.search(state.q, `Search ${label.toLowerCase()}`))

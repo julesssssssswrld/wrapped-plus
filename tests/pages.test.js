@@ -243,3 +243,20 @@ test('every ranked list starts at 10 and Show more adds 10 until nothing is left
   }
   assert.strictEqual(keys.size, lists.length, 'each list on a page needs its own button');
 });
+
+test('searching keeps each rank from the whole list', () => {
+  const set = load([
+    record('2025-01-01T02:00:00Z', 300000, 'Alpha', 'Ann'),
+    record('2025-01-02T02:00:00Z', 200000, 'Bravo', 'Bea'),
+    record('2025-01-03T02:00:00Z', 100000, 'Charlie', 'Cal'),
+  ]);
+  const found = (id, state) => [...pages[id]
+    .render(context({ all: set.streams, streams: set.streams, state }))
+    .matchAll(/<tr data-row><td class="num">(\d+)<\/td>/g)].map(m => Number(m[1]));
+
+  assert.deepStrictEqual(found('tracks', { q: 'charlie' }), [3]);
+  assert.deepStrictEqual(found('artists', { q: 'cal' }), [3]);
+  assert.deepStrictEqual(found('albums', { q: 'bea' }), [2]);
+  assert.deepStrictEqual(found('tracks', { q: 'alpha', sort: 'ms', dir: 'asc' }), [3], 'ranks follow the chosen order');
+  assert.deepStrictEqual(found('tracks', {}), [1, 2, 3]);
+});
