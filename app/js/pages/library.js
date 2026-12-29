@@ -34,6 +34,19 @@
     });
   }
 
+  // The columns of a ranking table. The list pages and the album page share them.
+  const columns = (type, position) => [
+    { label: '#', num: true, cell: (r, i) => number(position(r, i)) },
+    { label: type === 'track' ? 'Title' : type === 'artist' ? 'Artist' : 'Album', sort: 'name', cell: r => ui.title(type, r) },
+    { label: 'Listening time', num: true, sort: 'ms', cell: r => esc(duration(r.ms)) },
+    { label: 'Plays', num: true, sort: 'plays', cell: r => number(r.plays) },
+    { label: 'Streams', num: true, sort: 'streams', cell: r => number(r.streams) },
+    ...(type === 'track' ? [] : [{ label: 'Tracks', num: true, sort: 'tracks', cell: r => number(r.trackCount) }]),
+    { label: `Skip rate (${RATE_MIN}+ streams to sort)`, num: true, sort: 'skips', cell: r => esc(percent(rate(r))) },
+    { label: 'First played', num: true, sort: 'first', cell: r => esc(date(dayOf(r.first))) },
+    { label: 'Last played', num: true, sort: 'last', cell: r => esc(date(dayOf(r.last))) },
+  ];
+
   function trackCounts(streams, type) {
     const sets = new Map();
     for (const s of streams) {
@@ -74,20 +87,8 @@
         const found = query ? sorted.filter(r => `${r.name}\n${r.sub}`.toLowerCase().includes(query)) : sorted;
         const page = ui.paginate(found, state, 50);
 
-        const columns = [
-          { label: '#', num: true, cell: r => number(ranks.get(r.key)) },
-          { label: type === 'track' ? 'Title' : type === 'artist' ? 'Artist' : 'Album', sort: 'name', cell: r => ui.title(type, r) },
-          { label: 'Listening time', num: true, sort: 'ms', cell: r => esc(duration(r.ms)) },
-          { label: 'Plays', num: true, sort: 'plays', cell: r => number(r.plays) },
-          { label: 'Streams', num: true, sort: 'streams', cell: r => number(r.streams) },
-          ...(type === 'track' ? [] : [{ label: 'Tracks', num: true, sort: 'tracks', cell: r => number(r.trackCount) }]),
-          { label: `Skip rate (${RATE_MIN}+ streams to sort)`, num: true, sort: 'skips', cell: r => esc(percent(rate(r))) },
-          { label: 'First played', num: true, sort: 'first', cell: r => esc(date(dayOf(r.first))) },
-          { label: 'Last played', num: true, sort: 'last', cell: r => esc(date(dayOf(r.last))) },
-        ];
-
         const body = found.length
-          ? ui.table(columns, page.rows, { sort, dir }) + page.pager
+          ? ui.table(columns(type, r => ranks.get(r.key)), page.rows, { sort, dir }) + page.pager
           : '<p class="empty">No matches.</p>';
 
         return ui.header(label, ui.search(state.q, `Search ${label.toLowerCase()}`))
@@ -144,7 +145,10 @@
           </div>`;
         }
         if (type === 'album') {
-          html += ui.section('Tracks', ui.rankList(stats.rank(mine, 'track', skipSince), 'track', r => `${plural(r.plays, 'play')} · ${duration(r.ms)}`));
+          const sort = state.sort || 'ms';
+          const dir = state.dir || 'desc';
+          const tracks = sortRows(stats.rank(mine, 'track', skipSince), sort, dir);
+          html += ui.section('Tracks', ui.table(columns('track', (r, i) => i + 1), tracks, { sort, dir }));
         }
         if (type === 'track') {
           html += ui.section('Latest streams', ui.table([

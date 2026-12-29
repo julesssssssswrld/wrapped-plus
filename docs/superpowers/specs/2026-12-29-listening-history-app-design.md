@@ -52,6 +52,8 @@ The user approved the design that rests on approach 1.
 A date filter (all time, one year, month or day of it, custom range) applies to every page. Month and
 day are always shown, greyed out until they can be used, with a button that clears the filters.
 
+The tracks on an album's page sort by their column headings, like the list pages.
+
 Ranked lists start at 10 rows. Show more adds 10 until nothing is left.
 
 Songs and episodes link straight to Spotify from lists, history and the song page. Artists, albums and

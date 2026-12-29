@@ -260,3 +260,25 @@ test('searching keeps each rank from the whole list', () => {
   assert.deepStrictEqual(found('tracks', { q: 'alpha', sort: 'ms', dir: 'asc' }), [3], 'ranks follow the chosen order');
   assert.deepStrictEqual(found('tracks', {}), [1, 2, 3]);
 });
+
+test('the tracks of an album sort by their column headings', () => {
+  const song = (minute, ms, name) => record(at(minute), ms, name, 'Band');
+  const set = load([
+    song(0, 500000, 'Long'),
+    song(10, 40000, 'Often'), song(11, 40000, 'Often'), song(12, 40000, 'Often'),
+    song(20, 100000, 'Alpha'), song(21, 100000, 'Alpha'),
+  ]);
+  const view = state => pages.album.render(context({
+    all: set.streams, streams: set.streams, skipSince: set.skipSince, state, param: stats.keyOf(set.streams[0], 'album'),
+  })).split('<section').find(part => part.includes('<h2>Tracks</h2>'));
+  const names = state => [...view(state).matchAll(/<a href="#\/track\/[^"]*">([^<]*)</g)].map(m => m[1]);
+
+  assert.deepStrictEqual(names({}), ['Long', 'Alpha', 'Often']);
+  assert.deepStrictEqual(names({ sort: 'plays' }), ['Often', 'Alpha', 'Long']);
+  assert.deepStrictEqual(names({ sort: 'name', dir: 'asc' }), ['Alpha', 'Long', 'Often']);
+  assert.deepStrictEqual(names({ sort: 'ms', dir: 'asc' }), ['Often', 'Alpha', 'Long']);
+  for (const column of ['name', 'ms', 'plays', 'streams', 'skips', 'first', 'last']) {
+    assert.match(view({}), new RegExp(`data-set="sort" data-value="${column}"`), column);
+  }
+  assert.match(view({ sort: 'plays' }), /aria-sort="descending"><button type="button" data-set="sort" data-value="plays">Plays ▼/);
+});
