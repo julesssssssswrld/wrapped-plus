@@ -118,13 +118,23 @@
 
   const nextFrame = () => new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)));
 
-  async function open(fileList) {
+  // inFolders: files that were found inside a dropped folder.
+  async function open(fileList, inFolders = new Set()) {
     const status = $('#load-status');
     status.classList.remove('error');
     status.textContent = 'Loading…';
     try {
-      const chosen = [...fileList].filter(f => LH.data.isHistoryFile(f.name));
-      const files = await Promise.all(chosen.map(async f => ({ name: f.name, text: await f.text() })));
+      const chosen = [...fileList];
+      const loose = chosen.filter(f => LH.data.isHistoryFile(f.name));
+      const files = await Promise.all(loose.map(async f => ({ name: f.name, text: await f.text() })));
+      for (const zip of chosen.filter(f => /\.zip$/i.test(f.name))) {
+        try {
+          files.push(...await LH.zip.read(zip, LH.data.isHistoryFile));
+        } catch (error) {
+          // A folder can hold unrelated ZIPs, so only a ZIP picked by hand is reported.
+          if (!zip.webkitRelativePath && !inFolders.has(zip)) throw error;
+        }
+      }
       await nextFrame();
       load(files);
       status.textContent = '';
@@ -140,6 +150,35 @@
       input.value = '';
     });
   }
+
+  // Files dropped on the welcome screen load like chosen ones. A drop anywhere else does nothing,
+  // so the browser does not leave the app to open the file.
+  const loader = $('#loader');
+  const carriesFiles = event => event.dataTransfer?.types.includes('Files');
+
+  window.addEventListener('dragover', event => {
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = loader.hidden ? 'none' : 'copy';
+    loader.classList.toggle('dragging', !loader.hidden);
+  });
+  window.addEventListener('dragleave', event => {
+    if (!event.relatedTarget) loader.classList.remove('dragging');
+  });
+  window.addEventListener('drop', async event => {
+    if (!carriesFiles(event)) return;
+    event.preventDefault();
+    loader.classList.remove('dragging');
+    if (loader.hidden) return;
+    $('#help').close();
+    try {
+      const { files, inFolders } = await LH.drop.read(event.dataTransfer);
+      await open(files, inFolders);
+    } catch {
+      $('#load-status').classList.add('error');
+      $('#load-status').textContent = 'Could not open the dropped folder. Use Choose folder instead.';
+    }
+  });
 
   page.addEventListener('click', event => {
     const control = event.target.closest('[data-set]');

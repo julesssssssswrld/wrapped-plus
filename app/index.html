@@ -12,10 +12,10 @@
     <canvas id="backdrop" aria-hidden="true"></canvas>
     <p class="brand">Wrapped+</p>
     <h1>Ready to dive into your <em>listening history</em>?</h1>
-    <p class="lead">Your top artists, your 2 a.m. repeats, all those skips. Pick your Spotify data folder and let's see what you've really been playing.</p>
+    <p class="lead">Your top artists, your 2 a.m. repeats, all those skips. Drop or pick your Spotify ZIP or data folder and let's see what you've really been playing.</p>
     <div class="loader-actions">
-      <label class="button primary">Choose folder<input type="file" id="folder" webkitdirectory class="visually-hidden"></label>
-      <label class="button">Choose files<input type="file" id="files" multiple accept=".json" class="visually-hidden"></label>
+      <label class="button primary">Choose ZIP or files<input type="file" id="files" multiple accept=".zip,.json" class="visually-hidden"></label>
+      <label class="button">Choose folder<input type="file" id="folder" webkitdirectory class="visually-hidden"></label>
     </div>
     <button type="button" id="help-open" class="text-button">How do I get my data?</button>
     <p id="load-status" role="status"></p>
@@ -29,8 +29,8 @@
       <li>Find <strong>Download your data</strong>, choose <strong>Extended streaming history</strong> and request it.</li>
       <li>Spotify emails you to confirm. Open that email and confirm the request.</li>
       <li>Wait for the email with your download link. It can take up to 30 days.</li>
-      <li>Download the ZIP file and unzip it.</li>
-      <li>Come back here, click <strong>Choose folder</strong> and pick the unzipped folder.</li>
+      <li>Download the ZIP file.</li>
+      <li>Come back here, click <strong>Choose ZIP or files</strong> and pick the ZIP file, or drag it onto the page. No need to unzip it.</li>
     </ol>
     <form method="dialog"><button autofocus>Got it</button></form>
   </dialog>
@@ -71,6 +71,8 @@
   </div>
 
   <script src="js/data.js"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/drop.js"></script>
   <script src="js/stats.js"></script>
   <script src="js/format.js"></script>
   <script src="js/charts.js"></script>

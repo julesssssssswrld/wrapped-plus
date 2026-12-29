@@ -37,6 +37,8 @@
 |---|---|
 | `app/index.html`, `app/styles.css` | Shell and theme |
 | `app/js/data.js` | Read, check, deduplicate and normalise the files |
+| `app/js/zip.js` | Read the history files out of Spotify's ZIP |
+| `app/js/drop.js` | Get the files out of a drag and drop, folders included |
 | `app/js/stats.js` | All calculations |
 | `app/js/format.js` | Escaping and formatting of numbers, durations, dates |
 | `app/js/charts.js` | SVG and HTML charts |
@@ -114,7 +116,7 @@
 **Consumes:** `LH.data.load`, `LH.pages`
 **Produces:** `LH.app.load(files: {name, text}[])`
 
-- [ ] Welcome screen with a folder picker, a file picker and instructions for getting the data.
+- [ ] Welcome screen with a picker for the ZIP or files, a folder picker, drag and drop and instructions for getting the data.
 - [ ] Month and day filters greyed out until usable, and a Clear filters button.
 - [ ] Drifting green cloud behind the welcome screen.
 - [ ] Hash routing (`#/artists`, `#/artist/<encoded key>`), sidebar, date filter (All time, each year with All months or one month and its days, Custom), event delegation, chart tooltips.

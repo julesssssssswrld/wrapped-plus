@@ -220,7 +220,7 @@ test('every ranked list starts at 10 and Show more adds 10 until nothing is left
     [heavy, 'discovery', 'Most plays of a track in one day'], [heavy, 'discovery', 'Most plays of a track in a row'],
     [heavy, 'discovery', 'Tracks with'], [heavy, 'discovery', 'Artists with'],
     [heavy, 'playback', 'Most skipped tracks'], [heavy, 'playback', 'Most skipped artists'],
-    [spread, 'habits', 'Top tracks by hour'], [spread, 'habits', 'Biggest days'], [spread, 'habits', 'Longest sessions'], [spread, 'habits', 'Longest silences'],
+    [spread, 'habits', 'Hour of day'], [spread, 'habits', 'Biggest days'], [spread, 'habits', 'Longest sessions'], [spread, 'habits', 'Longest silences'],
     [clips, 'media', 'Top videos'],
   ];
   const keys = new Set();
@@ -290,7 +290,7 @@ test('habits shows the top tracks for a chosen hour', () => {
     record(at(600), 150000, 'Evening', 'C'),
   ]);
   const card = state => pages.habits.render(context({ all: set.streams, streams: set.streams, state }))
-    .split('<section').find(part => part.includes('<h2>Top tracks by hour</h2>'));
+    .split('<section').find(part => part.includes('<h2>Hour of day</h2>'));
   const names = state => [...card(state).matchAll(/<a href="#\/track\/[^"]*">([^<]*)</g)].map(m => m[1]);
 
   // It opens on the hour with the most listening.
@@ -299,4 +299,12 @@ test('habits shows the top tracks for a chosen hour', () => {
   assert.strictEqual(card({}).match(/<option /g).length, 24);
   assert.deepStrictEqual(names({ hour: '18' }), ['Evening']);
   assert.match(card({ hour: '0' }), /<option value="0" selected>[\s\S]*No listening in this range\./);
+
+  // The chart and the list share the card: each bar picks an hour, and the picked bar is marked.
+  const bars = state => [...card(state).matchAll(/<button type="button" class="col" data-set="hour" data-value="(\d+)"[^>]*aria-pressed="(\w+)"/g)];
+  assert.strictEqual(bars({}).length, 24);
+  assert.deepStrictEqual(bars({}).filter(b => b[2] === 'true').map(b => b[1]), ['8']);
+  assert.deepStrictEqual(bars({ hour: '18' }).filter(b => b[2] === 'true').map(b => b[1]), ['18']);
+  assert.match(card({}), /aria-label="8:00: [^"]+"/);
+  assert.doesNotMatch(pages.habits.render(context({ all: set.streams, streams: set.streams })), /Top tracks by hour/);
 });

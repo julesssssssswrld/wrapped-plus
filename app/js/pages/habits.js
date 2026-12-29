@@ -7,8 +7,8 @@
   const charts = LH.charts;
 
   const span = streak => (streak.length ? `${date(streak.from)} – ${date(streak.to)}` : '');
-  const byTime = (slots, label, tick) =>
-    charts.columns(slots.map((s, i) => ({ label: label(i), value: s.ms, tick: tick(i) })), { format: duration, head: ['', 'Listening time'] });
+  const byTime = (slots, label, tick, pick) =>
+    charts.columns(slots.map((s, i) => ({ label: label(i), value: s.ms, tick: tick(i) })), { format: duration, head: ['', 'Listening time'], pick });
 
   pages.habits = {
     render({ streams, skipSince, state }) {
@@ -43,8 +43,10 @@
           ['Average session', duration(average)],
           ['Longest session', duration(longest[0].ms), dateTime(longest[0].from)],
         ])
-        + ui.section('Hour of day', byTime(hours, i => `${i}:00`, i => (i % 3 ? null : String(i))))
-        + ui.section('Top tracks by hour', atHour.length ? ui.ranking(atHour, 'track', state, 'hour') : ui.empty,
+        + ui.section('Hour of day',
+          byTime(hours, i => `${i}:00`, i => (i % 3 ? null : String(i)), { key: 'hour', current: hour })
+          + '<h3>Top tracks</h3>'
+          + (atHour.length ? ui.ranking(atHour, 'track', state, 'hour') : ui.empty),
           ui.choice('hour', hours.map((h, i) => [i, `${i}:00`]), hour))
         + `<div class="grid2">
           ${ui.section('Day of week', byTime(stats.byWeekday(streams), i => WEEKDAYS[i], i => WEEKDAYS[i]))}

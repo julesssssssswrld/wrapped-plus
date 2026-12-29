@@ -11,12 +11,17 @@
   }
 
   // items: {label, value, tick?}; a null value draws no bar.
-  function columns(items, { format, head, none = 'Not recorded' }) {
+  // With pick: {key, current}, each column is a button that sets that page state to its position.
+  function columns(items, { format, head, none = 'Not recorded', pick }) {
     const max = items.reduce((m, i) => Math.max(m, i.value || 0), 0);
     const text = value => (value === null ? none : format(value));
-    const bars = items.map(i => {
+    const bars = items.map((i, position) => {
       const height = max && i.value ? Math.max((i.value / max) * 100, 0.8) : 0;
-      return `<div class="col" data-tip="${esc(`${i.label}: ${text(i.value)}`)}"><i style="height:${height.toFixed(2)}%"></i></div>`;
+      const tip = esc(`${i.label}: ${text(i.value)}`);
+      const bar = `<i style="height:${height.toFixed(2)}%"></i>`;
+      return pick
+        ? `<button type="button" class="col" data-set="${pick.key}" data-value="${position}" data-tip="${tip}" aria-label="${tip}" aria-pressed="${position === pick.current}">${bar}</button>`
+        : `<div class="col" data-tip="${tip}">${bar}</div>`;
     }).join('');
     const ticks = items.map(i => `<span>${i.tick ? `<b>${esc(i.tick)}</b>` : ''}</span>`).join('');
     return `<figure class="chart">

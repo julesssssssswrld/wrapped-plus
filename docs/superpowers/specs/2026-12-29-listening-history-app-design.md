@@ -7,7 +7,7 @@ History in depth, for their own use on their own computer.
 ## Goals
 - Show every metric the export supports.
 - Dark theme with green accents.
-- Work by opening one file in a browser and choosing the history folder.
+- Work by opening one file in a browser and choosing Spotify's ZIP, its folder or its files.
 - Work with newer exports without any change.
 
 ## Non-goals
@@ -54,14 +54,15 @@ day are always shown, greyed out until they can be used, with a button that clea
 
 The tracks on an album's page sort by their column headings, like the list pages.
 
-Habits lists the top tracks for any hour of the day, opening on the busiest one.
+Habits lists the top tracks under its hour of day chart. It opens on the busiest hour, and a bar or the
+menu picks another. The picked bar is highlighted.
 
 Ranked lists start at 10 rows. Show more adds 10 until nothing is left.
 
 Songs and episodes link straight to Spotify from lists, history and the song page. Artists, albums and
 shows have no address in the export, so they link to a Spotify search.
 
-The first screen greets the listener, takes the folder or files, and explains how to request the data
+The first screen greets the listener, takes the ZIP, folder or files, chosen or dragged onto it, and explains how to request the data
 from Spotify and load it. Behind it, a green cloud drifts; it holds still when the computer asks for reduced motion.
 Charts over time show months, or days for a range of up to a month, or hours for one day.
 Year comparisons are left out when only one year is in range.
