@@ -1,0 +1,9 @@
+# The Spotify export holds IP addresses and listening history.
+# Everything is ignored unless it is listed here.
+/*
+!/.gitignore
+!/.github/
+!/app/
+!/docs/
+!/tests/
+Streaming_History_*
