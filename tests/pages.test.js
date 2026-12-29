@@ -312,3 +312,7 @@ test('habits shows the top tracks for a chosen hour', () => {
   assert.match(card({}), /aria-label="8:00: [^"]+"/);
   assert.doesNotMatch(pages.habits.render(context({ all: set.streams, streams: set.streams })), /Top tracks by hour/);
 });
+
+test('about page links to Ko-fi for tips', () => {
+  assert.match(render('about'), /Enjoying the app\? <a href="https:\/\/ko-fi\.com\/julesssssssswrld" target="_blank" rel="noopener noreferrer">Leave a tip on Ko-fi<\/a>\./);
+});

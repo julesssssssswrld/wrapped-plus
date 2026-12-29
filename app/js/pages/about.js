@@ -18,6 +18,7 @@
         </div>
         <footer class="about-foot">
           <p>Made with ❤️ by <a href="https://github.com/julesssssssswrld" target="_blank" rel="noopener noreferrer">julesssssssswrld</a></p>
+          <p>Enjoying the app? <a href="https://ko-fi.com/julesssssssswrld" target="_blank" rel="noopener noreferrer">Leave a tip on Ko-fi</a>.</p>
           <p class="note">Not affiliated with or endorsed by Spotify.</p>
         </footer>`;
     },

@@ -47,7 +47,7 @@ The user approved the design that rests on approach 1.
 | Podcasts & Videos | Shows, episodes, video time |
 | Devices & Places | Systems and device models, countries, IP addresses (hidden until shown) |
 | History | Every stream, searchable |
-| About | What the app is for, how it handles data and counts, "Made with ❤️ by julesssssssswrld" and that it is not affiliated with Spotify |
+| About | What the app is for, how it handles data and counts, "Made with ❤️ by julesssssssswrld", a link to tip on Ko-fi and that it is not affiliated with Spotify |
 
 A date filter (all time, one year, month or day of it, custom range) applies to every page. Month and
 day are always shown, greyed out until they can be used, with a button that clears the filters.

@@ -2,6 +2,7 @@
 # Everything is ignored unless it is listed here.
 /*
 !/.gitignore
+!/README.md
 !/.github/
 !/app/
 !/docs/
