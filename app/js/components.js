@@ -123,8 +123,8 @@
   const search = (value, label) =>
     `<input type="search" data-input="q" value="${esc(value || '')}" placeholder="${esc(label)}" aria-label="${esc(label)}">`;
 
-  const choice = (key, options, current) =>
-    `<select data-input="${key}" aria-label="${esc(key)}">${options.map(([value, label]) =>
+  const choice = (key, options, current, label = key) =>
+    `<select data-input="${key}" aria-label="${esc(label)}">${options.map(([value, label]) =>
       `<option value="${esc(value)}"${String(value) === String(current) ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
 
   LH.ui = { empty, header, section, tiles, cover, href, link, openIcon, openButton, title, rankList, limit, ranking, paginate, table, search, choice };

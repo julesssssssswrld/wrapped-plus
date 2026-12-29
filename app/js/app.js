@@ -56,6 +56,9 @@
     setOptions($('#day'), 'All days', year && month ? LH.stats.daysIn(history.streams, year, month).map(d => [d, d]) : null);
   }
 
+  // Page state keys that start with "f-" hold the filters of the list pages.
+  const isFilter = key => key.startsWith('f-');
+
   function render() {
     tip.hidden = true;
     const range = selectedRange();
@@ -67,6 +70,7 @@
       state: pageState(),
       param: route.param,
     });
+    $('#clear').disabled = $('#range').value === 'all' && !Object.entries(pageState()).some(([key, value]) => isFilter(key) && value);
     const section = { track: 'tracks', artist: 'artists', album: 'albums' }[route.id] || route.id;
     for (const link of document.querySelectorAll('[data-nav]')) {
       if (link.dataset.nav === section) link.setAttribute('aria-current', 'page');
@@ -96,12 +100,10 @@
       input.value = value;
     }
     $('#custom-range').hidden = true;
-    $('#clear').disabled = true;
   }
 
   function applyFilters() {
     $('#custom-range').hidden = $('#range').value !== 'custom';
-    $('#clear').disabled = $('#range').value === 'all';
     for (const state of pageStates.values()) state.page = 1;
     render();
   }
@@ -201,6 +203,7 @@
   }
 
   $('#clear').addEventListener('click', () => {
+    for (const state of pageStates.values()) Object.keys(state).filter(isFilter).forEach(key => delete state[key]);
     setUpRange();
     applyFilters();
     // The button is now greyed out, so the focus moves to the first filter.

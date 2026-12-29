@@ -17,7 +17,7 @@
     plays: r => r.plays,
     streams: r => r.streams,
     tracks: r => r.trackCount,
-    skips: r => (r.skipBase >= RATE_MIN ? rate(r) : null),
+    skips: r => skipValue(r),
     first: r => r.first,
     last: r => r.last,
   };
@@ -33,6 +33,29 @@
       return x < y ? -sign : x > y ? sign : b.ms - a.ms;
     });
   }
+
+  const atLeast = limit => value => value >= limit;
+  const under = limit => value => value < limit;
+  const minimums = (unit, steps) => steps.map(n => [String(n), `${number(n)}+ ${unit}`, atLeast(n)]);
+  const skipValue = r => (r.skipBase >= RATE_MIN ? rate(r) : null);
+
+  // The value each filter looks at and its choices. A row with no value matches none of them.
+  const FILTERS = {
+    'f-ms': { label: 'listening time', value: r => r.ms / 60000, options: minimums('min', [10, 60, 300, 1000]) },
+    'f-plays': { label: 'plays', value: r => r.plays, options: minimums('plays', [5, 10, 50, 100]) },
+    'f-streams': { label: 'streams', value: r => r.streams, options: minimums('streams', [5, 10, 50, 100]) },
+    'f-tracks': { label: 'tracks', value: r => r.trackCount, options: minimums('tracks', [2, 5, 10, 20]) },
+    'f-skips': {
+      label: 'skip rate',
+      value: skipValue,
+      options: [
+        ['under10', 'Skip rate under 10%', under(0.1)],
+        ['under25', 'Skip rate under 25%', under(0.25)],
+        ['over25', 'Skip rate 25% or more', atLeast(0.25)],
+        ['over50', 'Skip rate 50% or more', atLeast(0.5)],
+      ],
+    },
+  };
 
   function trackCounts(streams, type) {
     const sets = new Map();
@@ -71,7 +94,14 @@
         // Ranks come from the whole list, so a search does not renumber them.
         const ranks = new Map(sorted.map((r, i) => [r.key, i + 1]));
         const query = (state.q || '').trim().toLowerCase();
-        const found = query ? sorted.filter(r => `${r.name}\n${r.sub}`.toLowerCase().includes(query)) : sorted;
+        // A track is a single track, so it has no track count to filter by.
+        const filters = Object.entries(FILTERS).filter(([key]) => type !== 'track' || key !== 'f-tracks');
+        const tests = filters.flatMap(([key, { value, options }]) => {
+          const chosen = options.find(([option]) => option === state[key]);
+          return chosen ? [r => value(r) !== null && chosen[2](value(r))] : [];
+        });
+        const found = sorted.filter(r =>
+          `${r.name}\n${r.sub}`.toLowerCase().includes(query) && tests.every(test => test(r)));
         const page = ui.paginate(found, state, 50);
 
         const columns = [
@@ -90,7 +120,11 @@
           ? ui.table(columns, page.rows, { sort, dir }) + page.pager
           : '<p class="empty">No matches.</p>';
 
-        return ui.header(label, ui.search(state.q, `Search ${label.toLowerCase()}`))
+        const controls = ui.search(state.q, `Search ${label.toLowerCase()}`)
+          + filters.map(([key, f]) =>
+            ui.choice(key, [['', `Any ${f.label}`], ...f.options], state[key] || '', `Filter by ${f.label}`)).join('');
+
+        return ui.header(label, `<div class="controls">${controls}</div>`)
           + intro
           + ui.section(plural(found.length, type), body);
       },

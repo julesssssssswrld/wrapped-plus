@@ -260,3 +260,35 @@ test('searching keeps each rank from the whole list', () => {
   assert.deepStrictEqual(found('tracks', { q: 'alpha', sort: 'ms', dir: 'asc' }), [3], 'ranks follow the chosen order');
   assert.deepStrictEqual(found('tracks', {}), [1, 2, 3]);
 });
+
+test('the list pages can be filtered by their numbers', () => {
+  const set = load([
+    // Mid: 12 minutes, 6 streams of one track, half of them skipped.
+    ...range(6).map(i => record(at(i), 120000, 'Middle', 'Mid', { skipped: i < 3 })),
+    // Big: 60 minutes, 12 streams over two tracks, none skipped.
+    ...range(12).map(i => record(at(100 + i), 300000, `Large ${i % 2}`, 'Big')),
+    record(at(200), 60000, 'Small', 'Tiny'),
+  ]);
+  const view = (id, state) => pages[id].render(context({ all: set.streams, streams: set.streams, skipSince: set.skipSince, state }));
+  const albums = state => [...view('albums', state).matchAll(/<tr data-row><td class="num">(\d+)<\/td>.*?<a href="#\/album\/[^"]*">([^<]*)</g)]
+    .map(m => `${m[1]} ${m[2]}`);
+
+  assert.deepStrictEqual(albums({}), ['1 Big album', '2 Mid album', '3 Tiny album']);
+  assert.deepStrictEqual(albums({ 'f-ms': '10' }), ['1 Big album', '2 Mid album']);
+  assert.deepStrictEqual(albums({ 'f-ms': '60' }), ['1 Big album']);
+  assert.deepStrictEqual(albums({ 'f-plays': '10' }), ['1 Big album']);
+  assert.deepStrictEqual(albums({ 'f-streams': '5' }), ['1 Big album', '2 Mid album']);
+  assert.deepStrictEqual(albums({ 'f-tracks': '2' }), ['1 Big album']);
+  // Under 5 recorded streams there is no skip rate to go by.
+  assert.deepStrictEqual(albums({ 'f-skips': 'under10' }), ['1 Big album']);
+  assert.deepStrictEqual(albums({ 'f-skips': 'over50' }), ['2 Mid album']);
+  assert.deepStrictEqual(albums({ 'f-ms': '10', 'f-skips': 'over50', q: 'mid' }), ['2 Mid album']);
+  assert.match(view('albums', { 'f-ms': '1000' }), /No matches\./);
+  assert.match(view('albums', { 'f-ms': '10' }), /<h2>2 albums<\/h2>/);
+
+  const names = html => [...html.matchAll(/<select data-input="([^"]+)" aria-label="Filter by [^"]+">/g)].map(m => m[1]);
+  assert.deepStrictEqual(names(view('albums', {})), ['f-ms', 'f-plays', 'f-streams', 'f-tracks', 'f-skips']);
+  assert.deepStrictEqual(names(view('artists', {})), ['f-ms', 'f-plays', 'f-streams', 'f-tracks', 'f-skips']);
+  assert.deepStrictEqual(names(view('tracks', {})), ['f-ms', 'f-plays', 'f-streams', 'f-skips']);
+  assert.match(view('albums', { 'f-plays': '10' }), /<option value="10" selected>10\+ plays<\/option>/);
+});
