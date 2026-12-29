@@ -57,13 +57,14 @@
 
       html += '<h2 class="group">Videos</h2>';
       if (video.length) {
+        const top = ui.limit(videos(video), state, 'videos');
         html += ui.tiles([
           ['Watch time', duration(v.ms)],
           ['Plays', number(v.plays)],
           ['Streams', number(v.streams)],
         ])
           + timeSection('Watch time', video, range)
-          + ui.section('Top videos', ui.table(columns('Title'), videos(video).slice(0, 25)));
+          + ui.section('Top videos', ui.table(columns('Title'), top.rows) + top.more);
       } else {
         html += ui.empty;
       }

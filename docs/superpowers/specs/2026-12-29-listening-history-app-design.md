@@ -39,7 +39,7 @@ The user approved the design that rests on approach 1.
 ## Pages
 | Page | Content |
 |---|---|
-| Overview | Totals, listening by month and year, top five tracks, artists and albums, top artist and track per year |
+| Overview | Totals, listening by month and year, top tracks, artists and albums, top artist and track per year |
 | Tracks, Artists, Albums | Searchable, sortable rankings; a detail view with history over time, first and last play, skip rate |
 | Habits | Hour and weekday patterns, calendar heatmap, streaks, sessions, biggest days, longest silences |
 | Discovery | New artists and tracks over time, obsessive repeats, favourites that were dropped, one-time artists |
@@ -51,6 +51,8 @@ The user approved the design that rests on approach 1.
 
 A date filter (all time, one year, month or day of it, custom range) applies to every page. Month and
 day are always shown, greyed out until they can be used, with a button that clears the filters.
+
+Ranked lists start at 10 rows. Show more adds 10 until nothing is left.
 
 Songs and episodes link straight to Spotify from lists, history and the song page. Artists, albums and
 shows have no address in the export, so they link to a Spotify search.

@@ -74,6 +74,23 @@
       `<li><span class="pos">${i + 1}</span>${title(type, row, false)}<span class="value">${esc(value(row))}</span>${openIcon(type, row)}</li>`,
     ).join('')}</ol>`;
 
+  const STEP = 10;
+
+  // The first rows of a ranking, with a button that reveals ten more.
+  function limit(rows, state, name) {
+    const key = `more-${name}`;
+    const count = Number(state[key]) || STEP;
+    const more = rows.length > count
+      ? `<button type="button" class="more-rows" data-set="${key}" data-value="${count + STEP}">Show more</button>`
+      : '';
+    return { rows: rows.slice(0, count), more };
+  }
+
+  function ranking(rows, type, state, name, value) {
+    const shown = limit(rows, state, name);
+    return rankList(shown.rows, type, value) + shown.more;
+  }
+
   function paginate(rows, state, size) {
     const pages = Math.max(1, Math.ceil(rows.length / size));
     const page = Math.min(Math.max(Number(state.page) || 1, 1), pages);
@@ -110,6 +127,6 @@
     `<select data-input="${key}" aria-label="${esc(key)}">${options.map(([value, label]) =>
       `<option value="${esc(value)}"${String(value) === String(current) ? ' selected' : ''}>${esc(label)}</option>`).join('')}</select>`;
 
-  LH.ui = { empty, header, section, tiles, cover, href, link, openIcon, openButton, title, rankList, paginate, table, search, choice };
+  LH.ui = { empty, header, section, tiles, cover, href, link, openIcon, openButton, title, rankList, limit, ranking, paginate, table, search, choice };
   if (typeof module !== 'undefined') module.exports = LH.ui;
 })(globalThis);

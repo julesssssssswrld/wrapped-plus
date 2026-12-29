@@ -10,7 +10,7 @@
   const DROPPED = { minPlays: 20, days: 180 };
 
   pages.discovery = {
-    render({ all, streams, skipSince, range }) {
+    render({ all, streams, skipSince, range, state }) {
       if (!streams.length) return ui.header('Discovery') + ui.empty;
 
       const period = stats.periods(streams, range);
@@ -25,14 +25,14 @@
 
       const count = { value: 'First plays', format: number };
       const dropped = (rows, type, label) => {
-        const list = stats.dropped(rows, lastDay, DROPPED).slice(0, 10);
+        const list = stats.dropped(rows, lastDay, DROPPED);
         const body = list.length
-          ? ui.rankList(list, type, r => `${plural(r.plays, 'play')}, last ${date(dayOf(r.last))}`)
+          ? ui.ranking(list, type, state, label.toLowerCase(), r => `${plural(r.plays, 'play')}, last ${date(dayOf(r.last))}`)
           : '<p class="empty">None.</p>';
         return ui.section(`${label} with ${DROPPED.minPlays}+ plays, not played for ${DROPPED.days} days`, body);
       };
-      const repeats = (list, value) => (list.length
-        ? ui.rankList(list, 'track', value)
+      const repeats = (list, name, value) => (list.length
+        ? ui.ranking(list, 'track', state, name, value)
         : '<p class="empty">None.</p>');
 
       return ui.header('Discovery')
@@ -49,8 +49,8 @@
           { value: 'Share', format: v => percent(v), none: 'No listening' },
         ))
         + `<div class="grid2">
-          ${ui.section('Most plays of a track in one day', repeats(stats.dayRepeats(streams, 10), r => `${plural(r.plays, 'play')}, ${date(r.day)}`))}
-          ${ui.section('Most plays of a track in a row', repeats(stats.runs(streams, 10), r => `${plural(r.length, 'play')}, ${date(r.day)}`))}
+          ${ui.section('Most plays of a track in one day', repeats(stats.dayRepeats(streams, Infinity), 'day', r => `${plural(r.plays, 'play')}, ${date(r.day)}`))}
+          ${ui.section('Most plays of a track in a row', repeats(stats.runs(streams, Infinity), 'row', r => `${plural(r.length, 'play')}, ${date(r.day)}`))}
         </div>`
         + `<div class="grid2">${dropped(tracks, 'track', 'Tracks')}${dropped(artists, 'artist', 'Artists')}</div>`;
     },

@@ -23,18 +23,17 @@
     stats.rateOver(streams, period, test, eligible), period, p => p.rate, { value: 'Share of streams', format: v => percent(v) },
   );
 
-  function mostSkipped(streams, skipSince, type, minStreams) {
+  function mostSkipped(streams, skipSince, type, minStreams, state) {
     const rows = stats.rank(streams, type, skipSince)
       .filter(r => r.skipBase >= minStreams && r.skips)
-      .sort((a, b) => b.skips / b.skipBase - a.skips / a.skipBase || b.skips - a.skips)
-      .slice(0, 10);
+      .sort((a, b) => b.skips / b.skipBase - a.skips / a.skipBase || b.skips - a.skips);
     return rows.length
-      ? ui.rankList(rows, type, r => `${percent(r.skips / r.skipBase)} of ${plural(r.skipBase, 'stream')}`)
+      ? ui.ranking(rows, type, state, type, r => `${percent(r.skips / r.skipBase)} of ${plural(r.skipBase, 'stream')}`)
       : '<p class="empty">None.</p>';
   }
 
   pages.playback = {
-    render({ streams, skipSince, range }) {
+    render({ streams, skipSince, range, state }) {
       if (!streams.length) return ui.header('Playback') + ui.empty;
       const eligible = s => skipSince !== null && s.t >= skipSince;
       const recorded = streams.filter(eligible);
@@ -70,8 +69,8 @@
           ${ui.section('How streams ended', reasons(streams, 'end'))}
         </div>`
         + `<div class="grid2">
-          ${ui.section('Most skipped tracks (10+ streams)', mostSkipped(streams, skipSince, 'track', 10))}
-          ${ui.section('Most skipped artists (30+ streams)', mostSkipped(streams, skipSince, 'artist', 30))}
+          ${ui.section('Most skipped tracks (10+ streams)', mostSkipped(streams, skipSince, 'track', 10, state))}
+          ${ui.section('Most skipped artists (30+ streams)', mostSkipped(streams, skipSince, 'artist', 30, state))}
         </div>`;
     },
   };

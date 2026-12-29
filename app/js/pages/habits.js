@@ -23,7 +23,10 @@
       const years = stats.byYear(streams).filter(y => y.ms).map(y => Number(y.key)).reverse();
       const year = years.includes(Number(state.year)) ? Number(state.year) : years[0];
 
-      const biggest = [...days].sort((a, b) => b[1].ms - a[1].ms).slice(0, 10).map(([day, value]) => ({ day, ...value }));
+      const ranked = [...days].sort((a, b) => b[1].ms - a[1].ms).map(([day, value]) => ({ day, ...value }));
+      const biggest = ui.limit(ranked, state, 'days');
+      const marathons = ui.limit(longest, state, 'sessions');
+      const silences = ui.limit(stats.silences(listened, Infinity), state, 'silences');
       const topArtist = day => stats.rank(streams.filter(s => s.day === day), 'artist', null)[0];
 
       return ui.header('Habits')
@@ -48,19 +51,19 @@
             { label: 'Listening time', num: true, cell: d => esc(duration(d.ms)) },
             { label: 'Plays', num: true, cell: d => number(d.plays) },
             { label: 'Top artist', cell: d => { const a = topArtist(d.day); return a ? ui.link('artist', a.key, a.name) : '—'; } },
-          ], biggest))}
+          ], biggest.rows) + biggest.more)}
           ${ui.section('Longest sessions', ui.table([
             { label: 'Started', cell: s => esc(dateTime(s.from)) },
             { label: 'Ended', cell: s => esc(dateTime(s.to)) },
             { label: 'Listening time', num: true, cell: s => esc(duration(s.ms)) },
             { label: 'Streams', num: true, cell: s => number(s.count) },
-          ], longest.slice(0, 10)))}
+          ], marathons.rows) + marathons.more)}
         </div>`
         + ui.section('Longest silences', ui.table([
           { label: 'From', cell: g => esc(date(g.from)) },
           { label: 'To', cell: g => esc(date(g.to)) },
           { label: 'Days without listening', num: true, cell: g => number(g.length) },
-        ], stats.silences(listened, 5)));
+        ], silences.rows) + silences.more);
     },
   };
 })(globalThis);

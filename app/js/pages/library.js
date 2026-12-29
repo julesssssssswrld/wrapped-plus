@@ -96,7 +96,7 @@
 
   function detail(type, label) {
     return {
-      render({ all, streams, skipSince, param, range }) {
+      render({ all, streams, skipSince, param, range, state }) {
         const [first, second] = String(param ?? '').split('\u001f');
         const mine = streams.filter(s => stats.keyOf(s, type) === param);
         const name = first || '';
@@ -136,8 +136,8 @@
 
         if (type === 'artist') {
           html += `<div class="grid2">
-            ${ui.section('Top tracks', ui.rankList(stats.rank(mine, 'track', skipSince).slice(0, 20), 'track'))}
-            ${ui.section('Albums', ui.rankList(stats.rank(mine, 'album', skipSince).slice(0, 20), 'album'))}
+            ${ui.section('Top tracks', ui.ranking(stats.rank(mine, 'track', skipSince), 'track', state, 'tracks'))}
+            ${ui.section('Albums', ui.ranking(stats.rank(mine, 'album', skipSince), 'album', state, 'albums'))}
           </div>`;
         }
         if (type === 'album') {

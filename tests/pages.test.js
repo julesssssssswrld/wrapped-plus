@@ -199,3 +199,47 @@ test('ranked lists put the Spotify button after the value, so the buttons line u
 test('the credit links to the author on GitHub', () => {
   assert.match(open('about', null), /Made with ❤️ by <a href="https:\/\/github\.com\/julesssssssswrld" target="_blank" rel="noopener noreferrer">julesssssssswrld<\/a>/);
 });
+
+const load = (records, name) => data.load([file(records, name)]);
+const at = minute => new Date(Date.UTC(2024, 0, 1) + minute * 60000).toISOString();
+const range = length => Array.from({ length }, (_, i) => i);
+
+// 25 artists with 30 plays of one song each on one day, then nothing for a year.
+const heavy = load([
+  ...range(25).flatMap(i => range(30).map(n => record(at(i * 30 + n), 60000, `Song ${i}`, `Artist ${i}`, { skipped: n === 0 }))),
+  record('2025-01-01T02:00:00Z', 60000, 'Late', 'Someone'),
+]);
+const prolific = load(range(25).map(i => record(at(i), 60000, `Song ${i}`, 'One', { master_metadata_album_album_name: `Album ${i}` })));
+const spread = load(range(30).map(i => record(at(i * 2 * 1440), 60000, `Song ${i}`, 'One')));
+const clips = load(range(25).map(i => record(at(i), 60000, `Clip ${i}`, 'One')), 'Streaming_History_Video_2024.json');
+
+test('every ranked list starts at 10 and Show more adds 10 until nothing is left', () => {
+  const lists = [
+    [heavy, 'overview', 'Top tracks'], [heavy, 'overview', 'Top artists'], [heavy, 'overview', 'Top albums'],
+    [prolific, 'artist', 'Top tracks', 'One'], [prolific, 'artist', 'Albums', 'One'],
+    [heavy, 'discovery', 'Most plays of a track in one day'], [heavy, 'discovery', 'Most plays of a track in a row'],
+    [heavy, 'discovery', 'Tracks with'], [heavy, 'discovery', 'Artists with'],
+    [heavy, 'playback', 'Most skipped tracks'], [heavy, 'playback', 'Most skipped artists'],
+    [spread, 'habits', 'Biggest days'], [spread, 'habits', 'Longest sessions'], [spread, 'habits', 'Longest silences'],
+    [clips, 'media', 'Top videos'],
+  ];
+  const keys = new Set();
+  for (const [set, id, title, param = null] of lists) {
+    const card = state => pages[id]
+      .render(context({ all: set.streams, streams: set.streams, skipSince: set.skipSince, param, state }))
+      .split('<section').find(part => part.includes(`<h2>${title}`));
+    const rows = html => (html.match(/<li>|<tr data-row>/g) || []).length;
+    const label = `${id}: ${title}`;
+
+    const start = card({});
+    assert.strictEqual(rows(start), 10, label);
+    const [, key] = start.match(/data-set="(more-[a-z-]+)" data-value="20">Show more<\/button>/) || [];
+    assert.ok(key, `${label} has no Show more button`);
+    assert.strictEqual(rows(card({ [key]: '20' })), 20, label);
+    const end = card({ [key]: '40' });
+    assert.ok(rows(end) > 20, label);
+    assert.doesNotMatch(end, /Show more/, label);
+    keys.add(`${id} ${key}`);
+  }
+  assert.strictEqual(keys.size, lists.length, 'each list on a page needs its own button');
+});

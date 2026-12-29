@@ -7,15 +7,15 @@
   const charts = LH.charts;
 
   pages.overview = {
-    render({ streams, skipSince, range }) {
+    render({ streams, skipSince, range, state }) {
       if (!streams.length) return ui.header('Overview') + ui.empty;
       const t = stats.totals(streams);
       const period = stats.periods(streams, range);
       const years = stats.byYear(streams);
 
       const top = (type, label, route) => {
-        const rows = stats.rank(streams, type, skipSince).filter(r => r.plays).slice(0, 5);
-        return ui.section(label, ui.rankList(rows, type), `<a class="more" href="#/${route}">Show all</a>`);
+        const rows = stats.rank(streams, type, skipSince).filter(r => r.plays);
+        return ui.section(label, ui.ranking(rows, type, state, route), `<a class="more" href="#/${route}">Show all</a>`);
       };
 
       const artists = new Map(stats.topPerYear(streams, 'artist').map(y => [y.year, y.row]));

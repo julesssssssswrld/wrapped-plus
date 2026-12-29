@@ -157,7 +157,7 @@
     }
     render();
     // The clicked control was redrawn, so put the focus back on its replacement.
-    const again = [...page.querySelectorAll(`[data-set="${key}"]`)].find(el => key === 'page' || el.dataset.value === value);
+    const again = [...page.querySelectorAll(`[data-set="${key}"]`)].find(el => key === 'page' || key.startsWith('more-') || el.dataset.value === value);
     (again && !again.disabled ? again : page).focus({ preventScroll: true });
   });
 
