@@ -54,6 +54,8 @@ day are always shown, greyed out until they can be used, with a button that clea
 
 The tracks on an album's page sort by their column headings, like the list pages.
 
+Habits lists the top tracks for any hour of the day, opening on the busiest one.
+
 Ranked lists start at 10 rows. Show more adds 10 until nothing is left.
 
 Songs and episodes link straight to Spotify from lists, history and the song page. Artists, albums and

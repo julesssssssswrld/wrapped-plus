@@ -220,7 +220,7 @@ test('every ranked list starts at 10 and Show more adds 10 until nothing is left
     [heavy, 'discovery', 'Most plays of a track in one day'], [heavy, 'discovery', 'Most plays of a track in a row'],
     [heavy, 'discovery', 'Tracks with'], [heavy, 'discovery', 'Artists with'],
     [heavy, 'playback', 'Most skipped tracks'], [heavy, 'playback', 'Most skipped artists'],
-    [spread, 'habits', 'Biggest days'], [spread, 'habits', 'Longest sessions'], [spread, 'habits', 'Longest silences'],
+    [spread, 'habits', 'Top tracks by hour'], [spread, 'habits', 'Biggest days'], [spread, 'habits', 'Longest sessions'], [spread, 'habits', 'Longest silences'],
     [clips, 'media', 'Top videos'],
   ];
   const keys = new Set();
@@ -281,4 +281,22 @@ test('the tracks of an album sort by their column headings', () => {
     assert.match(view({}), new RegExp(`data-set="sort" data-value="${column}"`), column);
   }
   assert.match(view({ sort: 'plays' }), /aria-sort="descending"><button type="button" data-set="sort" data-value="plays">Plays ▼/);
+});
+
+test('habits shows the top tracks for a chosen hour', () => {
+  // at(0) is 08:00 in the tests' time zone.
+  const set = load([
+    record(at(0), 200000, 'Morning', 'A'), record(at(5), 200000, 'Morning', 'A'), record(at(10), 100000, 'Also morning', 'B'),
+    record(at(600), 150000, 'Evening', 'C'),
+  ]);
+  const card = state => pages.habits.render(context({ all: set.streams, streams: set.streams, state }))
+    .split('<section').find(part => part.includes('<h2>Top tracks by hour</h2>'));
+  const names = state => [...card(state).matchAll(/<a href="#\/track\/[^"]*">([^<]*)</g)].map(m => m[1]);
+
+  // It opens on the hour with the most listening.
+  assert.deepStrictEqual(names({}), ['Morning', 'Also morning']);
+  assert.match(card({}), /<option value="8" selected>8:00<\/option>/);
+  assert.strictEqual(card({}).match(/<option /g).length, 24);
+  assert.deepStrictEqual(names({ hour: '18' }), ['Evening']);
+  assert.match(card({ hour: '0' }), /<option value="0" selected>[\s\S]*No listening in this range\./);
 });
